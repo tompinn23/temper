@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "testmod",
+  "version": "1.0",
+  "name": "Billet Test Mod",
+  "entrypoints": {
+    "main": ["org.yonside.testmod.TestMod"]
+  }
+}

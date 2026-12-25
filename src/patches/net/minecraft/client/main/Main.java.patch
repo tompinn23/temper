@@ -1,0 +1,12 @@
+diff --git a/net/minecraft/client/main/Main.java b/net/minecraft/client/main/Main.java
+index d7dc5b0..3a16dce 100644
+--- a/net/minecraft/client/main/Main.java
++++ b/net/minecraft/client/main/Main.java
+@@ -211,6 +211,7 @@ public class Main {
+         Runtime.getRuntime().addShutdownHook(thread);
+         Minecraft minecraft = null;
+ 
++        logger.info("Billet says hello");
+         try {
+             Thread.currentThread().setName("Render thread");
+             RenderSystem.initRenderThread();
