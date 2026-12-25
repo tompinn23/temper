@@ -11,7 +11,7 @@ plugins {
 group = "org.yonside"
 
 val minecraftVersion = "1.21.1"
-version = "0.10.1+$minecraftVersion"
+version = "0.10.2+$minecraftVersion"
 
 
 
@@ -50,7 +50,7 @@ tasks.jar { enabled = false }
 
 // In the readable names, for development.
 val apiJar = tasks.register<Jar>("apiJar") {
-    archiveBaseName = "billet-api-dev"
+    archiveBaseName = "temper-dev"
     from(api.output)
 }
 
@@ -58,20 +58,20 @@ val apiJar = tasks.register<Jar>("apiJar") {
 val remapApi = tasks.register<RemapToIntermediaryTask>("remapApi") {
     description = "Remaps the API to intermediary."
     namedJar = apiJar.flatMap { it.archiveFile }
-    intermediaryJar = layout.buildDirectory.file("libs/billet-api-$version.jar")
+    intermediaryJar = layout.buildDirectory.file("libs/temper-$version.jar")
 }
 
 // The binpatch packs Billet applies at launch, with the source patches they were made from.
 val patchesJar = tasks.register<Jar>("patchesJar") {
-    archiveBaseName = "temper"
+    archiveBaseName = "billet-patches"
     from(listOf("genBinpatchesClient", "genBinpatchesServer").map { project.tasks.named(it) })
     from(minecraftPatches.patches) { into("patches") }
 }
 tasks.assemble { dependsOn(remapApi, patchesJar) }
 
 // The jar task makes nothing here, so other builds, such as the test mod's, get these two jars instead. They pick one by
-// name and classifier, which are the ones Bellows asks for, not the published ones: it doesn't know temper and billet-api yet. They
-// are builds for development, so their API is the one in the readable names.
+// name and classifier, which are the ones Bellows asks for, not the published ones: it doesn't know the API as temper yet.
+// They are builds for development, so their API is the one in the readable names.
 listOf(configurations.apiElements, configurations.runtimeElements).forEach { elements ->
     elements {
         outgoing.artifacts.clear()
@@ -89,7 +89,7 @@ listOf(configurations.apiElements, configurations.runtimeElements).forEach { ele
 publishing {
     publications {
         create<MavenPublication>("api") {
-            artifactId = "billet-api"
+            artifactId = "temper"
             artifact(remapApi.flatMap { it.intermediaryJar }) {
                 // Otherwise guessed from the file name, whose version has dots.
                 classifier = null
@@ -97,7 +97,7 @@ publishing {
             }
         }
         create<MavenPublication>("patches") {
-            artifactId = "temper"
+            artifactId = "billet-patches"
             artifact(patchesJar)
         }
     }

@@ -34,11 +34,11 @@ jobs:
           tag="$GITHUB_REF_NAME"
           mc="${tag#*+}"
           mkdir dist
-          cp "build/libs/billet-api-$tag.jar" "build/libs/temper-$tag.jar" dist/
+          cp "build/libs/temper-$tag.jar" "build/libs/billet-patches-$tag.jar" dist/
           curl -fsSLo intermediary.jar "https://maven.fabricmc.net/net/fabricmc/intermediary/$mc/intermediary-$mc-v2.jar"
           sha() { sha256sum "$1" | cut -d' ' -f1; }
-          api="$(sha "dist/billet-api-$tag.jar")"
-          binpatches="$(sha "dist/temper-$tag.jar")"
+          api="$(sha "dist/temper-$tag.jar")"
+          binpatches="$(sha "dist/billet-patches-$tag.jar")"
           intermediary="$(sha intermediary.jar)"
           # remapperVersion: keep in step with tiny-remapper in Billet's build.gradle.kts.
           jq -n --arg v "$tag" --arg mc "$mc" \
@@ -46,8 +46,8 @@ jobs:
               schema: 1,
               version: $v,
               remapperVersion: "0.15.0",
-              api: {coordinates: "org.yonside:billet-api:\($v)", hash: $api},
-              binpatches: {coordinates: "org.yonside:temper:\($v)", hash: $binpatches},
+              api: {coordinates: "org.yonside:temper:\($v)", hash: $api},
+              binpatches: {coordinates: "org.yonside:billet-patches:\($v)", hash: $binpatches},
               intermediary: {
                 repository: "https://maven.fabricmc.net/",
                 coordinates: "net.fabricmc:intermediary:\($mc):v2",
